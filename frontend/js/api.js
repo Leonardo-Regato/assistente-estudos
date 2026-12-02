@@ -1,21 +1,23 @@
-
 const API_URL = "http://localhost:8000";
 
-// Função central para realizar requisições
 async function requisicao(endpoint, opcoes = {}) {
     const resposta = await fetch(`${API_URL}${endpoint}`, {
+        ...opcoes,
         headers: {
             "Content-Type": "application/json",
             ...opcoes.headers
-        },
-        ...opcoes
+        }
     });
 
     if (!resposta.ok) {
         const erro = await resposta.json().catch(() => null);
 
+        const mensagem = Array.isArray(erro?.detail)
+            ? erro.detail.map((item) => item.msg).join(", ")
+            : erro?.detail;
+
         throw new Error(
-            erro?.detail || `Erro na requisição: ${resposta.status}`
+            mensagem || `Erro na requisição: ${resposta.status}`
         );
     }
 
@@ -26,12 +28,10 @@ async function requisicao(endpoint, opcoes = {}) {
     return resposta.json();
 }
 
-// Listar sessões de estudo
 export async function listarEstudos() {
     return requisicao("/estudos");
 }
 
-// Cadastrar sessão de estudo
 export async function cadastrarEstudo(estudo) {
     return requisicao("/estudos", {
         method: "POST",
@@ -39,12 +39,21 @@ export async function cadastrarEstudo(estudo) {
     });
 }
 
-// Buscar relatório por matéria
 export async function buscarRelatorioMaterias(dias = 7) {
     return requisicao(`/relatorios/materias?dias=${dias}`);
 }
 
-// Buscar relatório por dia
 export async function buscarRelatorioDias(dias = 7) {
     return requisicao(`/relatorios/dias?dias=${dias}`);
+}
+
+export async function listarMetas() {
+    return requisicao("/metas");
+}
+
+export async function cadastrarMeta(meta) {
+    return requisicao("/metas", {
+        method: "POST",
+        body: JSON.stringify(meta)
+    });
 }

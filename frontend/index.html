@@ -12,7 +12,6 @@
 
     <title>Assistente de Estudos</title>
 
-    <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -21,16 +20,10 @@
         rel="stylesheet"
     >
 
-    <!-- CSS -->
     <link rel="stylesheet" href="css/style.css">
 
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- JavaScript -->
     <script type="module" src="js/app.js"></script>
 </head>
 
@@ -46,7 +39,6 @@
                     <div class="brand-icon">
                         <i data-lucide="book-open"></i>
                     </div>
-
                     <span>Assistente de Estudos</span>
                 </div>
             </div>
@@ -65,10 +57,9 @@
                     <span>Histórico</span>
                 </a>
 
-                <a href="#metas" class="nav-link disabled" aria-disabled="true">
+                <a href="#metas" class="nav-link" id="nav-metas">
                     <i data-lucide="target"></i>
                     <span>Metas</span>
-                    <span class="coming-soon">Em breve</span>
                 </a>
 
                 <a href="#spider-bot" class="nav-link disabled" aria-disabled="true">
@@ -104,49 +95,47 @@
         <!-- CONTEÚDO PRINCIPAL -->
         <main class="main-content" id="dashboard">
 
-            <!-- HEADER -->
-            <header class="page-header">
-
-                <div class="header-title">
-                    <span class="breadcrumb">Visão geral</span>
-                    <h1>Dashboard</h1>
-                    <p>Acompanhe sua evolução nos estudos.</p>
-                </div>
-
-                <div class="header-actions">
-
-                    <label for="period-filter" class="sr-only">
-                        Período dos relatórios
-                    </label>
-
-                    <select id="period-filter" name="period">
-                        <option value="7">Últimos 7 dias</option>
-                        <option value="15">Últimos 15 dias</option>
-                        <option value="30">Últimos 30 dias</option>
-                    </select>
-
-                    <button
-                        type="button"
-                        class="btn-primary"
-                        id="open-study-modal"
-                    >
-                        <i data-lucide="plus"></i>
-                        <span>Nova Sessão</span>
-                    </button>
-
-                </div>
-
-            </header>
-
-
             <!-- DASHBOARD -->
-            <div class="dashboard-content">
+            <div class="dashboard-content" id="dashboard-content">
+
+                <header class="page-header">
+
+                    <div class="header-title">
+                        <span class="breadcrumb">Visão geral</span>
+                        <h1>Dashboard</h1>
+                        <p>Acompanhe sua evolução nos estudos.</p>
+                    </div>
+
+                    <div class="header-actions">
+
+                        <label for="period-filter" class="sr-only">
+                            Período dos relatórios
+                        </label>
+
+                        <select id="period-filter" name="period">
+                            <option value="7">Últimos 7 dias</option>
+                            <option value="15">Últimos 15 dias</option>
+                            <option value="30">Últimos 30 dias</option>
+                        </select>
+
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            id="open-study-modal"
+                        >
+                            <i data-lucide="plus"></i>
+                            <span>Nova Sessão</span>
+                        </button>
+
+                    </div>
+
+                </header>
+
 
                 <!-- INDICADORES -->
                 <section class="kpi-section" aria-label="Resumo dos estudos">
 
                     <article class="kpi-card">
-
                         <div class="kpi-header">
                             <span>Tempo estudado</span>
                             <i data-lucide="clock"></i>
@@ -159,12 +148,9 @@
                         <span class="kpi-description">
                             No período selecionado
                         </span>
-
                     </article>
 
-
                     <article class="kpi-card">
-
                         <div class="kpi-header">
                             <span>Sessões realizadas</span>
                             <i data-lucide="book-check"></i>
@@ -177,12 +163,9 @@
                         <span class="kpi-description">
                             Registros de estudo
                         </span>
-
                     </article>
 
-
                     <article class="kpi-card">
-
                         <div class="kpi-header">
                             <span>Matéria em destaque</span>
                             <i data-lucide="graduation-cap"></i>
@@ -195,7 +178,6 @@
                         <span class="kpi-description">
                             Maior tempo dedicado
                         </span>
-
                     </article>
 
                 </section>
@@ -226,7 +208,6 @@
                         </div>
 
                     </article>
-
 
                     <article class="chart-card">
 
@@ -265,7 +246,6 @@
                         </div>
 
                         <div class="history-actions">
-
                             <div class="search-container">
                                 <i data-lucide="search"></i>
 
@@ -279,11 +259,9 @@
                                     placeholder="Buscar matéria..."
                                 >
                             </div>
-
                         </div>
 
                     </div>
-
 
                     <div class="table-container">
 
@@ -299,13 +277,11 @@
                             </thead>
 
                             <tbody id="study-history">
-
                                 <tr>
                                     <td colspan="4" class="empty-state">
                                         Carregando registros...
                                     </td>
                                 </tr>
-
                             </tbody>
 
                         </table>
@@ -316,12 +292,124 @@
 
             </div>
 
+
+            <!-- PÁGINA DE METAS -->
+            <section class="goals-page" id="metas" hidden>
+
+                <header class="page-header">
+
+                    <div class="header-title">
+                        <span class="breadcrumb">Organização</span>
+                        <h1>Metas de estudo</h1>
+                        <p>Defina objetivos e acompanhe seu progresso.</p>
+                    </div>
+
+                    <div class="header-actions">
+                        <button
+                            type="button"
+                            class="btn-primary"
+                            id="open-goal-modal"
+                        >
+                            <i data-lucide="plus"></i>
+                            <span>Nova meta</span>
+                        </button>
+                    </div>
+
+                </header>
+
+
+                <!-- RESUMO DAS METAS -->
+                <section class="kpi-section" aria-label="Resumo das metas">
+
+                    <article class="kpi-card">
+                        <div class="kpi-header">
+                            <span>Total de metas</span>
+                            <i data-lucide="target"></i>
+                        </div>
+
+                        <div class="kpi-value">
+                            <strong id="total-goals">--</strong>
+                        </div>
+
+                        <span class="kpi-description">
+                            Metas cadastradas
+                        </span>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-header">
+                            <span>Em andamento</span>
+                            <i data-lucide="activity"></i>
+                        </div>
+
+                        <div class="kpi-value">
+                            <strong id="active-goals">--</strong>
+                        </div>
+
+                        <span class="kpi-description">
+                            Metas em progresso
+                        </span>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-header">
+                            <span>Concluídas</span>
+                            <i data-lucide="check-circle"></i>
+                        </div>
+
+                        <div class="kpi-value">
+                            <strong id="completed-goals">--</strong>
+                        </div>
+
+                        <span class="kpi-description">
+                            Objetivos alcançados
+                        </span>
+                    </article>
+
+                </section>
+
+
+                <!-- FILTROS -->
+                <section class="history-section">
+
+                    <div class="history-header">
+
+                        <div>
+                            <h2>Suas metas</h2>
+                            <p>Acompanhe os objetivos definidos.</p>
+                        </div>
+
+                        <div class="history-actions">
+                            <label for="goal-filter" class="sr-only">
+                                Filtrar metas
+                            </label>
+
+                            <select id="goal-filter">
+                                <option value="todas">Todas as metas</option>
+                                <option value="em_andamento">Em andamento</option>
+                                <option value="concluida">Concluídas</option>
+                                <option value="vencida">Vencidas</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div class="goals-list" id="goals-list">
+                        <div class="empty-state">
+                            Suas metas aparecerão aqui.
+                        </div>
+                    </div>
+
+                </section>
+
+            </section>
+
         </main>
 
     </div>
 
 
-    <!-- MODAL DE REGISTRO -->
+    <!-- MODAL DE REGISTRO DE ESTUDO -->
     <dialog class="study-modal" id="study-modal">
 
         <div class="modal-header">
@@ -346,7 +434,6 @@
         <form id="study-form">
 
             <div class="form-group">
-
                 <label for="subject">Matéria</label>
 
                 <input
@@ -356,14 +443,11 @@
                     placeholder="Ex: Python, Banco de Dados..."
                     required
                 >
-
             </div>
-
 
             <div class="form-row">
 
                 <div class="form-group">
-
                     <label for="duration">Duração (minutos)</label>
 
                     <input
@@ -374,12 +458,9 @@
                         placeholder="Ex: 60"
                         required
                     >
-
                 </div>
 
-
                 <div class="form-group">
-
                     <label for="study-date">Data</label>
 
                     <input
@@ -387,14 +468,11 @@
                         id="study-date"
                         name="data"
                     >
-
                 </div>
 
             </div>
 
-
             <div class="form-group">
-
                 <label for="observation">Observação</label>
 
                 <textarea
@@ -403,9 +481,7 @@
                     rows="3"
                     placeholder="O que você estudou nesta sessão?"
                 ></textarea>
-
             </div>
-
 
             <div class="modal-actions">
 
@@ -432,14 +508,135 @@
     </dialog>
 
 
-    <!-- ÁREA PARA NOTIFICAÇÕES -->
+    <!-- MODAL DE CADASTRO DE META -->
+    <dialog class="study-modal" id="goal-modal">
+
+        <div class="modal-header">
+
+            <div>
+                <h2>Nova meta</h2>
+                <p>Defina um objetivo para seus estudos.</p>
+            </div>
+
+            <button
+                type="button"
+                class="icon-button"
+                id="close-goal-modal"
+                aria-label="Fechar formulário"
+            >
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+
+        <form id="goal-form">
+
+            <div class="form-group">
+
+                <label for="goal-type">Tipo de meta</label>
+
+                <select id="goal-type" name="tipo" required>
+                    <option value="geral">Meta geral</option>
+                    <option value="materia">Meta por matéria</option>
+                </select>
+
+            </div>
+
+
+            <div class="form-group" id="goal-subject-group" hidden>
+
+                <label for="goal-subject">Matéria</label>
+
+                <input
+                    type="text"
+                    id="goal-subject"
+                    name="materia"
+                    placeholder="Ex: Python"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="goal-minutes">Objetivo em minutos</label>
+
+                <input
+                    type="number"
+                    id="goal-minutes"
+                    name="minutos_meta"
+                    min="1"
+                    placeholder="Ex: 600"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-row">
+
+                <div class="form-group">
+
+                    <label for="goal-start">Data inicial</label>
+
+                    <input
+                        type="date"
+                        id="goal-start"
+                        name="data_inicio"
+                        required
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="goal-end">Data final</label>
+
+                    <input
+                        type="date"
+                        id="goal-end"
+                        name="data_fim"
+                        required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    class="btn-secondary"
+                    id="cancel-goal"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn-primary"
+                    id="save-goal"
+                >
+                    Criar meta
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- NOTIFICAÇÕES -->
     <div
         class="notification-container"
         id="notification-container"
         aria-live="polite"
         aria-atomic="true"
     ></div>
-
 
 </body>
 </html>

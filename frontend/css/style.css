@@ -815,3 +815,228 @@ i[data-lucide] {
         padding: 19px;
     }
 }
+
+
+/* ========================================
+   14. PÁGINA DE METAS
+======================================== */
+
+.goals-page[hidden] {
+    display: none !important;
+}
+
+.goals-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.goals-page .page-header {
+    margin-bottom: 0;
+}
+
+/* Resumo das metas */
+
+.goals-page .kpi-card {
+    min-height: 145px;
+}
+
+/* Lista de metas */
+
+.goals-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.goal-card {
+    min-width: 0;
+    padding: 20px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+}
+
+.goal-card:hover {
+    border-color: var(--text-muted);
+}
+
+.goal-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.goal-card-header h3 {
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.goal-status {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.status-em_andamento {
+    color: var(--accent-hover);
+    background-color: var(--accent-soft);
+}
+
+.status-concluida {
+    color: var(--success);
+    background-color: rgba(16, 185, 129, 0.10);
+}
+
+.status-vencida {
+    color: var(--danger);
+    background-color: rgba(239, 68, 68, 0.10);
+}
+
+.goal-description {
+    margin-top: 18px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.goal-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.goal-progress-bar {
+    flex: 1;
+    height: 7px;
+    overflow: hidden;
+    background-color: var(--bg-tertiary);
+    border-radius: 20px;
+}
+
+.goal-progress-fill {
+    height: 100%;
+    background-color: var(--accent);
+    border-radius: 20px;
+    transition: width 300ms ease;
+}
+
+.goal-percentage {
+    min-width: 48px;
+    color: var(--text-primary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-align: right;
+}
+
+.goal-dates {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+/* Filtro de metas */
+
+#goal-filter {
+    min-height: 36px;
+    max-width: 190px;
+    padding: 0 12px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+}
+
+#goal-filter:focus-visible {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent-soft);
+}
+
+/* Formulário de metas */
+
+#goal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+#goal-form select {
+    width: 100%;
+    min-height: 39px;
+    padding: 0 12px;
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+}
+
+#goal-form select:focus {
+    border-color: var(--accent);
+}
+
+#goal-form input:focus-visible,
+#goal-form textarea:focus-visible {
+    outline: 2px solid var(--accent-soft);
+}
+
+/* Estado vazio */
+
+.goals-list .empty-state {
+    grid-column: 1 / -1;
+    padding: 45px 15px !important;
+    background-color: var(--bg-primary);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+/* Tema claro */
+
+[data-theme="light"] .status-em_andamento {
+    color: #505CC4;
+}
+
+[data-theme="light"] .status-concluida {
+    color: #07865D;
+}
+
+[data-theme="light"] .status-vencida {
+    color: #D93636;
+}
+
+/* Responsividade */
+
+@media (max-width: 900px) {
+    .goals-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .goals-page .kpi-section {
+        grid-template-columns: 1fr;
+    }
+
+    #goal-filter {
+        width: 100%;
+        max-width: none;
+    }
+
+    .goals-page .history-actions {
+        width: 100%;
+    }
+}
