@@ -1,5 +1,5 @@
 from datetime import date
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class EstudoCriar(BaseModel):
@@ -18,13 +18,13 @@ def observacao_vazia_vira_none(cls, valor):
 
     return valor
 
-    @field_validator("materia")
-    @classmethod
-    def padroniza_materia(cls, valor):
-        valor = " ".join(valor.split())
-        if valor == "":
-           raise ValueError("A matéria está vazia")
-        return valor
+@field_validator("materia")
+@classmethod
+def padroniza_materia(cls, valor):
+    valor = " ".join(valor.split())
+    if valor == "":
+        raise ValueError("A matéria está vazia")
+    return valor
 
 class EstudoResposta(BaseModel):
     id: int
@@ -40,3 +40,49 @@ class TotalMateria(BaseModel):
 class TotalDia(BaseModel):
     data: date
     total_minutos: int
+
+
+class MetaCriar(BaseModel):
+    tipo: str
+    materia: str | None = None
+    minutos_meta: int = Field(gt=0)
+    data_inicio: date
+    data_fim: date
+
+@field_validator("tipo")
+@classmethod
+def padroniza_tipo(cls, valor):
+    if valor  not in ("geral", "materia"):
+        raise ValueError("O tipo não é válido.")
+    return valor
+
+@field_validator("materia")
+@classmethod
+def padroniza_materia(cls, valor):
+    if valor is not None:
+        valor = " ".join(valor.split())
+    if valor == "":
+        raise ValueError("A matéria está vazia")
+
+    return valor
+
+@model_validator(mode="after")
+def valida_tipo_materia(self):
+    if self.tipo == "geral" and self.materia is not None:
+        raise ValueError("Uma meta geral não deve possuir matéria.")
+    if self.tipo == "materia" and self.materia is None:
+        raise ValueError("Uma meta por matéria precisa informar a matéria.")
+    if self.data_fim < self.data_inicio:
+        raise ValueError("A data final não pode ser anterior à data inicial.")
+    return self
+
+class MetaResposta(BaseModel):
+    id: int
+    tipo: str
+    materia: str | None = None
+    minutos_meta: int
+    data_inicio: date
+    data_fim: date
+    progresso_minutos: int = Field(ge=0)
+    percentual: float
+    status: str

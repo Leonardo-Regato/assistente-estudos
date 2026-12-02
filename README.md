@@ -1,6 +1,6 @@
 # Assistente de Estudos
 
-API e aplicação web em Python (FastAPI + PostgreSQL) para registrar sessões de estudo, acompanhar hábitos e visualizar relatórios de produtividade.
+API e aplicação web em Python (FastAPI + PostgreSQL) para registrar sessões de estudo, acompanhar hábitos, definir metas e visualizar relatórios de produtividade.
 
 > 🚧 Em desenvolvimento.
 
@@ -27,6 +27,12 @@ A aplicação possui uma API desenvolvida com FastAPI e uma interface web que pe
 - Histórico de estudos com busca por matéria.
 - Cadastro de sessões diretamente pela interface web.
 - Documentação interativa da API com Swagger.
+
+### Em desenvolvimento
+
+- Sistema de metas de estudo, com suporte a metas gerais e por matéria.
+- Cálculo automático do progresso, percentual de conclusão e status das metas.
+- Integração do serviço de metas com os endpoints da API e a interface web.
 
 ### Planejadas
 
@@ -66,7 +72,8 @@ assistente-estudos/
 │   │   ├── estudos.py
 │   │   └── relatorios.py
 │   └── services/
-│       └── estudos.py
+│       ├── estudos.py
+│       └── metas.py
 ├── database/
 │   └── schema.sql
 ├── tests/
@@ -90,11 +97,12 @@ assistente-estudos/
 - [x] Etapa 1: Registro e listagem de estudos
 - [x] Etapa 2: Relatórios de produtividade
 - [x] Etapa 3: Interface web integrada à API
-- [ ] Etapa 4: Controle de hábitos
-- [ ] Etapa 5: Agendamento e notificações
-- [ ] Etapa 6: Resumo de notícias via RSS
-- [ ] Etapa 7: Logging, testes, Docker e deploy
-- [ ] Etapa 8: Integrações e funcionalidades com IA
+- [ ] Etapa 4: Sistema de metas de estudo
+- [ ] Etapa 5: Controle de hábitos
+- [ ] Etapa 6: Agendamento e notificações
+- [ ] Etapa 7: Resumo de notícias via RSS
+- [ ] Etapa 8: Logging, testes, Docker e deploy
+- [ ] Etapa 9: Integrações e funcionalidades com IA
 
 ## Como executar
 
