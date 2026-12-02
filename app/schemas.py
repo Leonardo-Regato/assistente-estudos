@@ -44,6 +44,7 @@ class TotalDia(BaseModel):
 
 class MetaCriar(BaseModel):
     tipo: str
+    nome: str | None = None
     materia: str | None = None
     minutos_meta: int = Field(gt=0)
     data_inicio: date
@@ -55,6 +56,15 @@ class MetaCriar(BaseModel):
         valor = valor.strip().lower()
         if valor not in ("geral", "materia"):
             raise ValueError("O tipo não é válido.")
+        return valor
+
+    @field_validator("nome")
+    @classmethod
+    def padroniza_nome(cls, valor):
+        if valor is not None:
+            valor = " ".join(valor.split())
+            if valor == "":
+                return None
         return valor
 
     @field_validator("materia")
@@ -69,17 +79,27 @@ class MetaCriar(BaseModel):
 
     @model_validator(mode="after")
     def valida_tipo_materia(self):
-        if self.tipo == "geral" and self.materia is not None:
-            raise ValueError("Uma meta geral não deve possuir matéria.")
-        if self.tipo == "materia" and self.materia is None:
-            raise ValueError("Uma meta por matéria precisa informar a matéria.")
+        if self.tipo == "geral":
+            if self.materia is not None:
+                raise ValueError("Uma meta geral não deve possuir matéria.")
+            if self.nome is None:
+                raise ValueError("Uma meta geral precisa informar um nome.")
+
+        if self.tipo == "materia":
+            if self.materia is None:
+                raise ValueError("Uma meta por matéria precisa informar a matéria.")
+            if self.nome is not None:
+                raise ValueError("Uma meta por matéria não deve possuir nome personalizado.")
+
         if self.data_fim < self.data_inicio:
             raise ValueError("A data final não pode ser anterior à data inicial.")
+
         return self
 
 class MetaResposta(BaseModel):
     id: int
     tipo: str
+    nome: str | None = None
     materia: str | None = None
     minutos_meta: int
     data_inicio: date
@@ -87,3 +107,8 @@ class MetaResposta(BaseModel):
     progresso_minutos: int = Field(ge=0)
     percentual: float
     status: str
+    arquivada: bool
+
+
+class MetaArquivamento(BaseModel):
+    arquivada: bool
