@@ -9,22 +9,15 @@ CREATE TABLE estudos (
 
 CREATE TABLE metas (
     id SERIAL PRIMARY KEY,
-
     tipo VARCHAR(10) NOT NULL
         CHECK (tipo IN ('geral', 'materia')),
-
     materia VARCHAR(100),
-
     minutos_meta INTEGER NOT NULL
-    CHECK (minutos_meta > 0),
-
+        CHECK (minutos_meta > 0),
     data_inicio DATE NOT NULL,
     data_fim DATE NOT NULL,
-
     criado_em TIMESTAMP NOT NULL DEFAULT NOW(),
-
     CHECK (data_fim >= data_inicio),
-
     CHECK (
         (tipo = 'geral' AND materia IS NULL)
         OR
@@ -32,3 +25,11 @@ CREATE TABLE metas (
          AND BTRIM(materia) <> '')
     )
 );
+
+CREATE UNIQUE INDEX uq_metas_geral_periodo
+ON metas (data_inicio, data_fim)
+WHERE tipo = 'geral';
+
+CREATE UNIQUE INDEX uq_metas_materia_periodo
+ON metas (LOWER(BTRIM(materia)), data_inicio, data_fim)
+WHERE tipo = 'materia';

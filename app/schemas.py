@@ -8,23 +8,23 @@ class EstudoCriar(BaseModel):
     data: date | None = None
     observacao: str | None = None
 
-@field_validator("observacao")
-@classmethod
-def observacao_vazia_vira_none(cls, valor):
-    if valor is not None:
-        valor = valor.strip()
+    @field_validator("observacao")
+    @classmethod
+    def observacao_vazia_vira_none(cls, valor):
+        if valor is not None:
+            valor = valor.strip()
+            if valor == "":
+                return None
+
+        return valor
+
+    @field_validator("materia")
+    @classmethod
+    def padroniza_materia(cls, valor):
+        valor = " ".join(valor.split())
         if valor == "":
-            return None
-
-    return valor
-
-@field_validator("materia")
-@classmethod
-def padroniza_materia(cls, valor):
-    valor = " ".join(valor.split())
-    if valor == "":
-        raise ValueError("A matéria está vazia")
-    return valor
+            raise ValueError("A matéria está vazia")
+        return valor
 
 class EstudoResposta(BaseModel):
     id: int
@@ -49,32 +49,33 @@ class MetaCriar(BaseModel):
     data_inicio: date
     data_fim: date
 
-@field_validator("tipo")
-@classmethod
-def padroniza_tipo(cls, valor):
-    if valor  not in ("geral", "materia"):
-        raise ValueError("O tipo não é válido.")
-    return valor
+    @field_validator("tipo")
+    @classmethod
+    def padroniza_tipo(cls, valor):
+        valor = valor.strip().lower()
+        if valor not in ("geral", "materia"):
+            raise ValueError("O tipo não é válido.")
+        return valor
 
-@field_validator("materia")
-@classmethod
-def padroniza_materia(cls, valor):
-    if valor is not None:
-        valor = " ".join(valor.split())
-    if valor == "":
-        raise ValueError("A matéria está vazia")
+    @field_validator("materia")
+    @classmethod
+    def padroniza_materia(cls, valor):
+        if valor is not None:
+            valor = " ".join(valor.split())
+        if valor == "":
+            raise ValueError("A matéria está vazia")
 
-    return valor
+        return valor
 
-@model_validator(mode="after")
-def valida_tipo_materia(self):
-    if self.tipo == "geral" and self.materia is not None:
-        raise ValueError("Uma meta geral não deve possuir matéria.")
-    if self.tipo == "materia" and self.materia is None:
-        raise ValueError("Uma meta por matéria precisa informar a matéria.")
-    if self.data_fim < self.data_inicio:
-        raise ValueError("A data final não pode ser anterior à data inicial.")
-    return self
+    @model_validator(mode="after")
+    def valida_tipo_materia(self):
+        if self.tipo == "geral" and self.materia is not None:
+            raise ValueError("Uma meta geral não deve possuir matéria.")
+        if self.tipo == "materia" and self.materia is None:
+            raise ValueError("Uma meta por matéria precisa informar a matéria.")
+        if self.data_fim < self.data_inicio:
+            raise ValueError("A data final não pode ser anterior à data inicial.")
+        return self
 
 class MetaResposta(BaseModel):
     id: int

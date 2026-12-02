@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import estudos, relatorios
+from app.routers import estudos, relatorios, metas
 
 app = FastAPI()
 
@@ -19,3 +19,4 @@ app.add_middleware(
 
 app.include_router(estudos.router)
 app.include_router(relatorios.router)
+app.include_router(metas.router)

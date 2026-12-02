@@ -18,7 +18,7 @@ A aplicação possui uma API desenvolvida com FastAPI e uma interface web que pe
 
 - Registro de sessões de estudo por matéria (`POST /estudos`).
 - Listagem de estudos, do mais recente ao mais antigo (`GET /estudos`).
-- Validação de dados com Pydantic.
+- Validação e normalização de dados com Pydantic.
 - Persistência dos dados no PostgreSQL.
 - Relatórios de tempo estudado por dia (`GET /relatorios/dias`).
 - Relatórios de tempo estudado por matéria (`GET /relatorios/materias`).
@@ -26,13 +26,15 @@ A aplicação possui uma API desenvolvida com FastAPI e uma interface web que pe
 - Dashboard com indicadores de produtividade e gráficos.
 - Histórico de estudos com busca por matéria.
 - Cadastro de sessões diretamente pela interface web.
+- Criação de metas gerais e por matéria (`POST /metas`).
+- Listagem de metas com cálculo automático de progresso, percentual e status (`GET /metas`).
+- Validação de metas e prevenção de cadastros duplicados.
 - Documentação interativa da API com Swagger.
 
 ### Em desenvolvimento
 
-- Sistema de metas de estudo, com suporte a metas gerais e por matéria.
-- Cálculo automático do progresso, percentual de conclusão e status das metas.
-- Integração do serviço de metas com os endpoints da API e a interface web.
+- Integração das metas com a interface web.
+- Exibição e acompanhamento visual do progresso das metas no dashboard.
 
 ### Planejadas
 
@@ -70,7 +72,8 @@ assistente-estudos/
 │   ├── schemas.py
 │   ├── routers/
 │   │   ├── estudos.py
-│   │   └── relatorios.py
+│   │   ├── relatorios.py
+│   │   └── metas.py
 │   └── services/
 │       ├── estudos.py
 │       └── metas.py
