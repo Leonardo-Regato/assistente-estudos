@@ -193,14 +193,6 @@
                                 <h2>Tempo de estudo</h2>
                                 <p>Evolução diária no período</p>
                             </div>
-
-                            <button
-                                type="button"
-                                class="icon-button"
-                                aria-label="Mais informações sobre o gráfico diário"
-                            >
-                                <i data-lucide="more-horizontal"></i>
-                            </button>
                         </div>
 
                         <div class="chart-container">
@@ -216,14 +208,6 @@
                                 <h2>Distribuição por matéria</h2>
                                 <p>Tempo dedicado a cada matéria</p>
                             </div>
-
-                            <button
-                                type="button"
-                                class="icon-button"
-                                aria-label="Mais informações sobre o gráfico por matéria"
-                            >
-                                <i data-lucide="more-horizontal"></i>
-                            </button>
                         </div>
 
                         <div class="chart-container">
@@ -369,7 +353,7 @@
                 </section>
 
 
-                <!-- FILTROS -->
+                <!-- METAS ATIVAS -->
                 <section class="history-section">
 
                     <div class="history-header">
@@ -399,6 +383,35 @@
                             Suas metas aparecerão aqui.
                         </div>
                     </div>
+
+                </section>
+
+
+                <!-- METAS ARQUIVADAS -->
+                <section class="history-section archived-goals-section">
+
+                    <div class="history-header">
+
+                        <div>
+                            <h2>Metas arquivadas</h2>
+                            <p>Consulte e restaure metas que você arquivou.</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn-secondary"
+                            id="toggle-archived-goals"
+                        >
+                            Mostrar arquivadas
+                        </button>
+
+                    </div>
+
+                    <div
+                        class="goals-list"
+                        id="archived-goals-list"
+                        hidden
+                    ></div>
 
                 </section>
 
@@ -544,6 +557,24 @@
             </div>
 
 
+            <!-- NOME PERSONALIZADO DA META GERAL -->
+            <div class="form-group" id="goal-name-group">
+
+                <label for="goal-name">Nome da meta</label>
+
+                <input
+                    type="text"
+                    id="goal-name"
+                    name="nome"
+                    maxlength="100"
+                    placeholder="Ex: Meta geral de estudos — Dezembro"
+                    required
+                >
+
+            </div>
+
+
+            <!-- MATÉRIA DA META ESPECÍFICA -->
             <div class="form-group" id="goal-subject-group" hidden>
 
                 <label for="goal-subject">Matéria</label>

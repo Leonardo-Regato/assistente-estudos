@@ -1040,3 +1040,59 @@ i[data-lucide] {
         width: 100%;
     }
 }
+
+
+/* ========================================
+   15. AJUSTES DA NOVA ÁREA DE METAS
+======================================== */
+
+.goal-type-label {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.goal-action-button {
+    margin-top: 16px;
+    min-height: 34px;
+}
+
+.goal-action-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.archived-goals-section {
+    margin-top: 0;
+}
+
+.archived-goals-section[hidden] {
+    display: none !important;
+}
+
+#toggle-archived-goals {
+    white-space: nowrap;
+}
+
+#goal-name-group[hidden],
+#goal-subject-group[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 760px) {
+    .archived-goals-section .history-header {
+        align-items: flex-start;
+    }
+
+    #toggle-archived-goals {
+        width: 100%;
+    }
+}
+
+
+/* Controle de exibição das páginas */
+.dashboard-content[hidden],
+.goals-page[hidden] {
+    display: none !important;
+}

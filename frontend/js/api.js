@@ -1,3 +1,4 @@
+
 const API_URL = "http://localhost:8000";
 
 async function requisicao(endpoint, opcoes = {}) {
@@ -28,6 +29,7 @@ async function requisicao(endpoint, opcoes = {}) {
     return resposta.json();
 }
 
+// Estudos
 export async function listarEstudos() {
     return requisicao("/estudos");
 }
@@ -39,6 +41,7 @@ export async function cadastrarEstudo(estudo) {
     });
 }
 
+// Relatórios
 export async function buscarRelatorioMaterias(dias = 7) {
     return requisicao(`/relatorios/materias?dias=${dias}`);
 }
@@ -47,6 +50,7 @@ export async function buscarRelatorioDias(dias = 7) {
     return requisicao(`/relatorios/dias?dias=${dias}`);
 }
 
+// Metas
 export async function listarMetas() {
     return requisicao("/metas");
 }
@@ -55,5 +59,12 @@ export async function cadastrarMeta(meta) {
     return requisicao("/metas", {
         method: "POST",
         body: JSON.stringify(meta)
+    });
+}
+
+export async function atualizarArquivamentoMeta(metaId, arquivada) {
+    return requisicao(`/metas/${metaId}/arquivamento`, {
+        method: "PATCH",
+        body: JSON.stringify({ arquivada })
     });
 }

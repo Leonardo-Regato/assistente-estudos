@@ -5,7 +5,8 @@ import {
     buscarRelatorioMaterias,
     buscarRelatorioDias,
     listarMetas,
-    cadastrarMeta
+    cadastrarMeta,
+    atualizarArquivamentoMeta
 } from "./api.js";
 
 import { atualizarGraficos } from "./charts.js";
@@ -15,7 +16,6 @@ document.addEventListener("DOMContentLoaded", () => {
     atualizarDashboard();
 });
 
-let estudosCarregados = [];
 let metasCarregadas = [];
 
 // Inicialização
@@ -30,6 +30,9 @@ function inicializarInterface() {
     inicializarModalMeta();
     inicializarFormularioMeta();
     inicializarFiltroMetas();
+    inicializarAcoesMetas();
+    inicializarAreaArquivadas();
+    inicializarCalendarios();
 }
 
 function inicializarIcones() {
@@ -242,8 +245,6 @@ async function atualizarDashboard() {
             buscarRelatorioDias(dias)
         ]);
 
-        estudosCarregados = estudos;
-
         renderizarHistorico(estudos);
         atualizarIndicadores(estudos, materias, diasEstudados, dias);
         atualizarGraficos(diasEstudados, materias);
@@ -321,6 +322,7 @@ function renderizarHistorico(estudos) {
         const celula = document.createElement("td");
 
         celula.colSpan = 4;
+        celula.className = "empty-state";
         celula.textContent = "Nenhum estudo cadastrado.";
 
         linha.appendChild(celula);
@@ -357,29 +359,50 @@ function inicializarModalMeta() {
     const botaoFechar = document.querySelector("#close-goal-modal");
     const botaoCancelar = document.querySelector("#cancel-goal");
 
-    const tipoMeta = document.querySelector("#goal-type");
-    const grupoMateria = document.querySelector("#goal-subject-group");
-    const campoMateria = document.querySelector("#goal-subject");
-
     if (!modal || !botaoAbrir) return;
 
     botaoAbrir.addEventListener("click", () => {
         modal.showModal();
+        atualizarCamposMeta();
     });
 
     botaoFechar?.addEventListener("click", () => modal.close());
     botaoCancelar?.addEventListener("click", () => modal.close());
 
-    tipoMeta?.addEventListener("change", () => {
-        const metaPorMateria = tipoMeta.value === "materia";
+    document.querySelector("#goal-type")?.addEventListener(
+        "change",
+        atualizarCamposMeta
+    );
+}
 
-        grupoMateria.hidden = !metaPorMateria;
-        campoMateria.required = metaPorMateria;
+// Alterna os campos conforme o tipo de meta
+function atualizarCamposMeta() {
+    const tipo = document.querySelector("#goal-type")?.value;
 
-        if (!metaPorMateria) {
-            campoMateria.value = "";
-        }
-    });
+    const grupoNome = document.querySelector("#goal-name-group");
+    const campoNome = document.querySelector("#goal-name");
+
+    const grupoMateria = document.querySelector("#goal-subject-group");
+    const campoMateria = document.querySelector("#goal-subject");
+
+    if (!grupoNome || !grupoMateria) return;
+
+    const metaGeral = tipo === "geral";
+    const metaPorMateria = tipo === "materia";
+
+    grupoNome.hidden = !metaGeral;
+    grupoMateria.hidden = !metaPorMateria;
+
+    campoNome.required = metaGeral;
+    campoMateria.required = metaPorMateria;
+
+    if (!metaGeral) {
+        campoNome.value = "";
+    }
+
+    if (!metaPorMateria) {
+        campoMateria.value = "";
+    }
 }
 
 // Cadastro de metas
@@ -394,10 +417,13 @@ function inicializarFormularioMeta() {
         const botaoSalvar = document.querySelector("#save-goal");
 
         const tipo = document.querySelector("#goal-type").value;
+
+        const nome = document.querySelector("#goal-name").value.trim();
         const materia = document.querySelector("#goal-subject").value.trim();
 
         const meta = {
             tipo,
+            nome: tipo === "geral" ? nome : null,
             materia: tipo === "materia" ? materia : null,
             minutos_meta: Number(
                 document.querySelector("#goal-minutes").value
@@ -414,10 +440,7 @@ function inicializarFormularioMeta() {
             document.querySelector("#goal-modal").close();
             formulario.reset();
 
-            const grupoMateria = document.querySelector("#goal-subject-group");
-            grupoMateria.hidden = true;
-
-            document.querySelector("#goal-subject").required = false;
+            atualizarCamposMeta();
 
             await atualizarMetas();
 
@@ -440,30 +463,99 @@ function inicializarFormularioMeta() {
     });
 }
 
-// Filtro das metas
+// Filtro das metas ativas
 function inicializarFiltroMetas() {
     const filtro = document.querySelector("#goal-filter");
 
     if (!filtro) return;
 
-    filtro.addEventListener("change", () => {
-        renderizarMetas(metasCarregadas);
+    filtro.addEventListener("change", renderizarMetas);
+}
+
+// Área de metas arquivadas
+function inicializarAreaArquivadas() {
+    const botao = document.querySelector("#toggle-archived-goals");
+    const lista = document.querySelector("#archived-goals-list");
+
+    if (!botao || !lista) return;
+
+    botao.addEventListener("click", () => {
+        lista.hidden = !lista.hidden;
+
+        botao.textContent = lista.hidden
+            ? "Mostrar arquivadas"
+            : "Ocultar arquivadas";
+    });
+}
+
+// Ações de arquivamento e restauração
+function inicializarAcoesMetas() {
+    const listaAtivas = document.querySelector("#goals-list");
+    const listaArquivadas = document.querySelector("#archived-goals-list");
+
+    [listaAtivas, listaArquivadas].forEach((lista) => {
+        if (!lista) return;
+
+        lista.addEventListener("click", async (evento) => {
+            const botao = evento.target.closest("[data-action]");
+
+            if (!botao) return;
+
+            const metaId = Number(botao.dataset.metaId);
+            const acao = botao.dataset.action;
+
+            if (!metaId || !["arquivar", "restaurar"].includes(acao)) {
+                return;
+            }
+
+            const arquivada = acao === "arquivar";
+
+            try {
+                botao.disabled = true;
+
+                await atualizarArquivamentoMeta(metaId, arquivada);
+                await atualizarMetas();
+
+                mostrarNotificacao(
+                    arquivada
+                        ? "Meta arquivada com sucesso!"
+                        : "Meta restaurada com sucesso!",
+                    "success"
+                );
+
+            } catch (erro) {
+                console.error("Erro ao atualizar arquivamento:", erro);
+
+                mostrarNotificacao(
+                    erro.message || "Não foi possível atualizar a meta.",
+                    "error"
+                );
+
+                botao.disabled = false;
+            }
+        });
     });
 }
 
 // Busca metas na API
 async function atualizarMetas() {
     const lista = document.querySelector("#goals-list");
+    const listaArquivadas = document.querySelector("#archived-goals-list");
 
     try {
         if (lista) {
             lista.textContent = "Carregando metas...";
         }
 
+        if (listaArquivadas) {
+            listaArquivadas.textContent = "Carregando metas arquivadas...";
+        }
+
         metasCarregadas = await listarMetas();
 
-        atualizarIndicadoresMetas(metasCarregadas);
-        renderizarMetas(metasCarregadas);
+        atualizarIndicadoresMetas();
+        renderizarMetas();
+        renderizarMetasArquivadas();
 
     } catch (erro) {
         console.error("Erro ao carregar metas:", erro);
@@ -479,25 +571,32 @@ async function atualizarMetas() {
     }
 }
 
-// Indicadores das metas
-function atualizarIndicadoresMetas(metas) {
-    const total = metas.length;
+// Indicadores das metas ativas
+function atualizarIndicadoresMetas() {
+    const metasAtivas = metasCarregadas.filter(
+        (meta) => !meta.arquivada
+    );
 
-    const emAndamento = metas.filter(
+    const emAndamento = metasAtivas.filter(
         (meta) => meta.status === "em_andamento"
     ).length;
 
-    const concluidas = metas.filter(
+    const concluidas = metasAtivas.filter(
         (meta) => meta.status === "concluida"
     ).length;
 
-    document.querySelector("#total-goals").textContent = total;
-    document.querySelector("#active-goals").textContent = emAndamento;
-    document.querySelector("#completed-goals").textContent = concluidas;
+    document.querySelector("#total-goals").textContent =
+        metasAtivas.length;
+
+    document.querySelector("#active-goals").textContent =
+        emAndamento;
+
+    document.querySelector("#completed-goals").textContent =
+        concluidas;
 }
 
-// Renderiza as metas
-function renderizarMetas(metas) {
+// Renderiza as metas ativas
+function renderizarMetas() {
     const lista = document.querySelector("#goals-list");
     const filtro = document.querySelector("#goal-filter");
 
@@ -505,76 +604,144 @@ function renderizarMetas(metas) {
 
     lista.replaceChildren();
 
+    const metasAtivas = metasCarregadas.filter(
+        (meta) => !meta.arquivada
+    );
+
     const statusSelecionado = filtro?.value || "todas";
 
     const metasFiltradas = statusSelecionado === "todas"
-        ? metas
-        : metas.filter((meta) => meta.status === statusSelecionado);
+        ? metasAtivas
+        : metasAtivas.filter(
+            (meta) => meta.status === statusSelecionado
+        );
 
     if (metasFiltradas.length === 0) {
         const mensagem = document.createElement("p");
         mensagem.className = "empty-state";
-        mensagem.textContent = metas.length === 0
-            ? "Você ainda não cadastrou nenhuma meta."
-            : "Nenhuma meta encontrada para esse filtro.";
+
+        if (metasAtivas.length === 0) {
+            mensagem.textContent = "Você não possui metas ativas.";
+        } else {
+            mensagem.textContent =
+                "Nenhuma meta encontrada para esse filtro.";
+        }
 
         lista.appendChild(mensagem);
         return;
     }
 
     metasFiltradas.forEach((meta) => {
-        const card = document.createElement("article");
-        card.className = "goal-card";
-
-        const cabecalho = document.createElement("div");
-        cabecalho.className = "goal-card-header";
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = meta.tipo === "geral"
-            ? "Meta geral"
-            : meta.materia;
-
-        const status = document.createElement("span");
-        status.className = `goal-status status-${meta.status}`;
-        status.textContent = formatarStatus(meta.status);
-
-        cabecalho.append(titulo, status);
-
-        const descricao = document.createElement("p");
-        descricao.className = "goal-description";
-        descricao.textContent =
-            `${formatarDuracao(meta.progresso_minutos)} de ` +
-            `${formatarDuracao(meta.minutos_meta)}`;
-
-        const progresso = document.createElement("div");
-        progresso.className = "goal-progress";
-
-        const barra = document.createElement("div");
-        barra.className = "goal-progress-bar";
-
-        const preenchimento = document.createElement("div");
-        preenchimento.className = "goal-progress-fill";
-
-        const percentual = Math.max(0, Number(meta.percentual) || 0);
-        preenchimento.style.width = `${Math.min(percentual, 100)}%`;
-
-        barra.appendChild(preenchimento);
-
-        const percentualTexto = document.createElement("span");
-        percentualTexto.className = "goal-percentage";
-        percentualTexto.textContent = `${percentual.toFixed(1)}%`;
-
-        progresso.append(barra, percentualTexto);
-
-        const datas = document.createElement("p");
-        datas.className = "goal-dates";
-        datas.textContent =
-            `${formatarData(meta.data_inicio)} até ` +
-            `${formatarData(meta.data_fim)}`;
-
-        card.append(cabecalho, descricao, progresso, datas);
-        lista.appendChild(card);
+        lista.appendChild(criarCardMeta(meta, false));
     });
+}
+
+// Renderiza as metas arquivadas
+function renderizarMetasArquivadas() {
+    const lista = document.querySelector("#archived-goals-list");
+
+    if (!lista) return;
+
+    lista.replaceChildren();
+
+    const metasArquivadas = metasCarregadas.filter(
+        (meta) => meta.arquivada
+    );
+
+    if (metasArquivadas.length === 0) {
+        const mensagem = document.createElement("p");
+        mensagem.className = "empty-state";
+        mensagem.textContent = "Você ainda não arquivou nenhuma meta.";
+
+        lista.appendChild(mensagem);
+        return;
+    }
+
+    metasArquivadas.forEach((meta) => {
+        lista.appendChild(criarCardMeta(meta, true));
+    });
+}
+
+// Cria um card de meta
+function criarCardMeta(meta, arquivada) {
+    const card = document.createElement("article");
+    card.className = "goal-card";
+
+    const cabecalho = document.createElement("div");
+    cabecalho.className = "goal-card-header";
+
+    const titulo = document.createElement("h3");
+
+    titulo.textContent = meta.tipo === "geral"
+        ? meta.nome
+        : meta.materia;
+
+    const status = document.createElement("span");
+    status.className = `goal-status status-${meta.status}`;
+    status.textContent = formatarStatus(meta.status);
+
+    cabecalho.append(titulo, status);
+
+    const tipo = document.createElement("span");
+    tipo.className = "goal-type-label";
+    tipo.textContent = meta.tipo === "geral"
+        ? "Meta geral"
+        : "Meta por matéria";
+
+    const descricao = document.createElement("p");
+    descricao.className = "goal-description";
+    descricao.textContent =
+        `${formatarDuracao(meta.progresso_minutos)} de ` +
+        `${formatarDuracao(meta.minutos_meta)}`;
+
+    const progresso = document.createElement("div");
+    progresso.className = "goal-progress";
+
+    const barra = document.createElement("div");
+    barra.className = "goal-progress-bar";
+
+    const preenchimento = document.createElement("div");
+    preenchimento.className = "goal-progress-fill";
+
+    const percentual = Math.max(0, Number(meta.percentual) || 0);
+
+    preenchimento.style.width = `${Math.min(percentual, 100)}%`;
+
+    barra.appendChild(preenchimento);
+
+    const percentualTexto = document.createElement("span");
+    percentualTexto.className = "goal-percentage";
+    percentualTexto.textContent = `${percentual.toFixed(1)}%`;
+
+    progresso.append(barra, percentualTexto);
+
+    const datas = document.createElement("p");
+    datas.className = "goal-dates";
+    datas.textContent =
+        `${formatarData(meta.data_inicio)} até ` +
+        `${formatarData(meta.data_fim)}`;
+
+    const botaoAcao = document.createElement("button");
+    botaoAcao.type = "button";
+    botaoAcao.className = "btn-secondary goal-action-button";
+
+    botaoAcao.dataset.metaId = meta.id;
+    botaoAcao.dataset.action = arquivada ? "restaurar" : "arquivar";
+
+    botaoAcao.textContent = arquivada
+        ? "Restaurar meta"
+        : "Arquivar meta";
+
+    card.append(
+        cabecalho,
+        tipo,
+        descricao,
+        progresso,
+        datas,
+        botaoAcao
+    );
+
+    return card;
 }
 
 // Traduz status
@@ -594,6 +761,21 @@ function formatarData(data) {
 
     const [ano, mes, dia] = String(data).split("-");
     return `${dia}/${mes}/${ano}`;
+}
+
+// Abre o seletor de datas quando possível
+function inicializarCalendarios() {
+    document.querySelectorAll('input[type="date"]').forEach((campo) => {
+        campo.addEventListener("click", () => {
+            if (typeof campo.showPicker === "function") {
+                try {
+                    campo.showPicker();
+                } catch {
+                    // O navegador mantém o comportamento nativo.
+                }
+            }
+        });
+    });
 }
 
 // Notificações
