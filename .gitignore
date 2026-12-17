@@ -1,5 +1,9 @@
 .venv/
-
 .env
-
 __pycache__/
+spider-bot/.venv/
+spider-bot/.env
+spider-bot/**/__pycache__/
+spider-bot/**/*.py[cod]
+spider-bot/data/estado_notificacoes_metas.json
+spider-bot/data/estado_notificacoes_metas.tmp
