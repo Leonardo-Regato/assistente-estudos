@@ -108,7 +108,7 @@ function inicializarAutenticacao() {
         exibirTelaAutenticacao();
     });
 }
-\n// Inicialização
+// Inicialização
 function inicializarInterface() {
     inicializarIcones();
     inicializarTema();
