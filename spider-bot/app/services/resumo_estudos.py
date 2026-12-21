@@ -5,7 +5,12 @@ from datetime import date, timedelta
 from app.services.estudos import listar_estudos
 
 
-def gerar_resumo_estudos(dias=7):
+def gerar_resumo_estudos(dias: int = 7) -> str:
+    """Gera um resumo dos estudos registrados no período informado."""
+
+    if isinstance(dias, bool) or not isinstance(dias, int) or dias < 1:
+        raise ValueError("O período precisa ser de pelo menos 1 dia inteiro.")
+
     estudos = listar_estudos()
 
     hoje = date.today()
@@ -15,13 +20,24 @@ def gerar_resumo_estudos(dias=7):
     registros_validos = 0
 
     for estudo in estudos:
-        data_estudo = date.fromisoformat(estudo["data"])
+        try:
+            data_estudo = date.fromisoformat(estudo["data"])
+            materia = estudo["materia"]
+            minutos = estudo["minutos"]
+
+            if not isinstance(materia, str) or not materia.strip():
+                continue
+
+            if isinstance(minutos, bool) or not isinstance(minutos, int) or minutos <= 0:
+                continue
+
+        except (KeyError, TypeError, ValueError):
+            continue
 
         if not inicio_periodo <= data_estudo <= hoje:
             continue
 
-        materia = estudo["materia"]
-        minutos = estudo["minutos"]
+        materia = materia.strip().title()
 
         minutos_por_materia[materia] += minutos
         registros_validos += 1
@@ -51,11 +67,11 @@ def gerar_resumo_estudos(dias=7):
         reverse=True
     ):
         horas_materia = total // 60
-        minutos_materia_restantes = total % 60
+        minutos_restantes = total % 60
 
         mensagem += (
             f"• **{materia}**: "
-            f"{horas_materia}h {minutos_materia_restantes}min\n"
+            f"{horas_materia}h {minutos_restantes}min\n"
         )
 
     mensagem += f"\nTotal de registros: {registros_validos}"

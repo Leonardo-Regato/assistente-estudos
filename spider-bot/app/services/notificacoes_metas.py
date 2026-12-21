@@ -6,33 +6,44 @@ from app.services.metas import listar_metas_ativas
 from app.discord_webhook import enviar_mensagem
 
 
-ARQUIVO_ESTADO = Path("data/estado_notificacoes_metas.json")
+DIRETORIO_PROJETO = Path(__file__).resolve().parents[2]
+ARQUIVO_ESTADO = (
+    DIRETORIO_PROJETO / "data" / "estado_notificacoes_metas.json"
+)
 
 
-def carregar_estado():
+def carregar_estado() -> dict:
     if not ARQUIVO_ESTADO.exists():
         return {}
 
     try:
-        return json.loads(
+        estado = json.loads(
             ARQUIVO_ESTADO.read_text(encoding="utf-8")
         )
+
+        if not isinstance(estado, dict):
+            return {}
+
+        return estado
+
     except (OSError, json.JSONDecodeError):
         return {}
 
 
-def salvar_estado(estado):
+def salvar_estado(estado: dict) -> None:
     ARQUIVO_ESTADO.parent.mkdir(parents=True, exist_ok=True)
 
     temporario = ARQUIVO_ESTADO.with_suffix(".tmp")
+
     temporario.write_text(
         json.dumps(estado, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
+
     temporario.replace(ARQUIVO_ESTADO)
 
 
-def formatar_meta(meta):
+def formatar_meta(meta: dict) -> str:
     materia = meta.get("materia")
     nome = meta.get("nome")
 
@@ -60,7 +71,7 @@ def formatar_meta(meta):
     )
 
 
-def notificar_mudancas_de_metas():
+def notificar_mudancas_de_metas() -> int:
     metas = listar_metas_ativas()
     estado_anterior = carregar_estado()
 
@@ -68,9 +79,17 @@ def notificar_mudancas_de_metas():
     metas_alteradas = []
 
     for meta in metas:
+        if "id" not in meta:
+            raise ValueError(
+                "A API retornou uma meta sem identificador."
+            )
+
         meta_id = str(meta["id"])
 
         assinatura = {
+            "nome": meta.get("nome"),
+            "materia": meta.get("materia"),
+            "tipo": meta.get("tipo"),
             "status": meta.get("status"),
             "progresso_minutos": meta.get("progresso_minutos"),
             "percentual": meta.get("percentual"),
@@ -87,12 +106,15 @@ def notificar_mudancas_de_metas():
         print("Nenhuma mudança nas metas.")
         return 0
 
-    mensagem = "📚 **Atualização das suas metas de estudo**\n\n"
+    mensagem = (
+        "📚 **Atualização das suas metas de estudo**\n\n"
+    )
 
     mensagem += "\n\n".join(
         formatar_meta(meta) for meta in metas_alteradas
     )
 
+    # O estado só é atualizado depois do envio bem-sucedido.
     enviar_mensagem(mensagem)
     salvar_estado(estado_atual)
 

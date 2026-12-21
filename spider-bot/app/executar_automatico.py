@@ -11,30 +11,43 @@ from app.notificar_resumo import main as enviar_resumo
 
 INTERVALO_VERIFICACAO_METAS = 60 * 60
 INTERVALO_CICLO = 60
+INTERVALO_TENTATIVA_RESUMO = 15 * 60
 
-ARQUIVO_ESTADO = Path("data/estado_resumo_semanal.json")
+DIRETORIO_PROJETO = Path(__file__).resolve().parents[1]
+
+ARQUIVO_ESTADO = (
+    DIRETORIO_PROJETO / "data" / "estado_resumo_semanal.json"
+)
 
 
-def carregar_estado():
+def carregar_estado() -> dict:
     if not ARQUIVO_ESTADO.exists():
         return {}
 
     try:
-        return json.loads(
+        estado = json.loads(
             ARQUIVO_ESTADO.read_text(encoding="utf-8")
         )
+
+        if not isinstance(estado, dict):
+            return {}
+
+        return estado
+
     except (OSError, json.JSONDecodeError):
         return {}
 
 
-def salvar_estado(estado):
+def salvar_estado(estado: dict) -> None:
     ARQUIVO_ESTADO.parent.mkdir(parents=True, exist_ok=True)
 
     temporario = ARQUIVO_ESTADO.with_suffix(".tmp")
+
     temporario.write_text(
         json.dumps(estado, ensure_ascii=False, indent=2),
         encoding="utf-8"
     )
+
     temporario.replace(ARQUIVO_ESTADO)
 
 
@@ -69,13 +82,18 @@ def executar():
     print("Resumo semanal programado para domingo às 20h.")
 
     ultimo_check_metas = 0
+    ultima_tentativa_resumo = 0
 
     try:
         while True:
             agora = datetime.now()
             timestamp_atual = time.monotonic()
 
-            if timestamp_atual - ultimo_check_metas >= INTERVALO_VERIFICACAO_METAS:
+            # Verificação automática das metas.
+            if (
+                timestamp_atual - ultimo_check_metas
+                >= INTERVALO_VERIFICACAO_METAS
+            ):
                 print("\nVerificando metas...")
 
                 try:
@@ -85,8 +103,21 @@ def executar():
 
                 ultimo_check_metas = timestamp_atual
 
-            estado = carregar_estado()
-            verificar_horario_resumo(agora, estado)
+            # Envio do resumo semanal.
+            horario_resumo = (
+                agora.weekday() == 6 and agora.hour >= 20
+            )
+
+            if (
+                horario_resumo
+                and timestamp_atual - ultima_tentativa_resumo
+                >= INTERVALO_TENTATIVA_RESUMO
+            ):
+                estado = carregar_estado()
+
+                verificar_horario_resumo(agora, estado)
+
+                ultima_tentativa_resumo = timestamp_atual
 
             time.sleep(INTERVALO_CICLO)
 
