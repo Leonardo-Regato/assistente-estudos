@@ -6,19 +6,109 @@ import {
     buscarRelatorioDias,
     listarMetas,
     cadastrarMeta,
-    atualizarArquivamentoMeta
+    atualizarArquivamentoMeta,
+    cadastrarUsuario,
+    autenticarUsuario,
+    buscarUsuarioAtual,
+    salvarSessao,
+    encerrarSessao
 } from "./api.js";
 
 import { atualizarGraficos } from "./charts.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     inicializarInterface();
-    atualizarDashboard();
+    inicializarAutenticacao();
+    await restaurarSessao();
 });
 
 let metasCarregadas = [];
 
-// Inicialização
+
+// Autenticação
+let modoCadastro = false;
+
+function exibirTelaAutenticacao() {
+    document.querySelector("#auth-screen").hidden = false;
+    document.querySelector("#app-container").hidden = true;
+    if (window.lucide) lucide.createIcons();
+}
+
+function exibirAplicacao(usuario) {
+    document.querySelector("#auth-screen").hidden = true;
+    document.querySelector("#app-container").hidden = false;
+    document.querySelector("#account-name").textContent = usuario.nome;
+    atualizarDashboard();
+}
+
+async function restaurarSessao() {
+    try {
+        const usuario = await buscarUsuarioAtual();
+        exibirAplicacao(usuario);
+    } catch {
+        encerrarSessao();
+        exibirTelaAutenticacao();
+    }
+}
+
+function inicializarAutenticacao() {
+    const formulario = document.querySelector("#auth-form");
+    const alternar = document.querySelector("#auth-switch");
+    const sair = document.querySelector("#logout-button");
+
+    alternar.addEventListener("click", () => {
+        modoCadastro = !modoCadastro;
+        document.querySelector("#auth-title").textContent =
+            modoCadastro ? "Crie sua conta" : "Entre na sua conta";
+        document.querySelector("#auth-description").textContent =
+            modoCadastro ? "Cadastre-se para começar a organizar seus estudos." :
+            "Acesse seus estudos e acompanhe sua evolução.";
+        document.querySelector("#auth-name-group").hidden = !modoCadastro;
+        document.querySelector("#auth-name").required = modoCadastro;
+        document.querySelector("#auth-password").autocomplete =
+            modoCadastro ? "new-password" : "current-password";
+        document.querySelector("#auth-submit").textContent =
+            modoCadastro ? "Criar conta" : "Entrar";
+        alternar.textContent = modoCadastro
+            ? "Já tem conta? Entrar"
+            : "Ainda não tem conta? Cadastre-se";
+        document.querySelector("#auth-error").textContent = "";
+    });
+
+    formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault();
+        const botao = document.querySelector("#auth-submit");
+        const erro = document.querySelector("#auth-error");
+        const dados = {
+            email: document.querySelector("#auth-email").value.trim(),
+            senha: document.querySelector("#auth-password").value
+        };
+        if (modoCadastro) {
+            dados.nome = document.querySelector("#auth-name").value.trim();
+        }
+
+        botao.disabled = true;
+        erro.textContent = "";
+        try {
+            const resposta = modoCadastro
+                ? await cadastrarUsuario(dados)
+                : await autenticarUsuario(dados);
+            salvarSessao(resposta.access_token, resposta.usuario);
+            formulario.reset();
+            exibirAplicacao(resposta.usuario);
+        } catch (falha) {
+            erro.textContent = falha.message || "Não foi possível autenticar.";
+        } finally {
+            botao.disabled = false;
+        }
+    });
+
+    sair.addEventListener("click", () => {
+        encerrarSessao();
+        exibirTelaAutenticacao();
+    });
+}
+\n// Inicialização
 function inicializarInterface() {
     inicializarIcones();
     inicializarTema();
