@@ -29,7 +29,37 @@
 
 <body>
 
-    <div class="app-container">
+    <section class="auth-screen" id="auth-screen" hidden>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-icon"><i data-lucide="book-open"></i></div>
+                <span>Assistente de Estudos</span>
+            </div>
+            <div class="auth-heading">
+                <h1 id="auth-title">Entre na sua conta</h1>
+                <p id="auth-description">Acesse seus estudos e acompanhe sua evolução.</p>
+            </div>
+            <form id="auth-form">
+                <div class="form-group" id="auth-name-group" hidden>
+                    <label for="auth-name">Nome</label>
+                    <input id="auth-name" name="nome" type="text" autocomplete="name" minlength="2" maxlength="100">
+                </div>
+                <div class="form-group">
+                    <label for="auth-email">E-mail</label>
+                    <input id="auth-email" name="email" type="email" autocomplete="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="auth-password">Senha</label>
+                    <input id="auth-password" name="senha" type="password" autocomplete="current-password" minlength="8" required>
+                </div>
+                <p class="auth-error" id="auth-error" role="alert"></p>
+                <button type="submit" class="btn-primary" id="auth-submit">Entrar</button>
+            </form>
+            <button type="button" class="auth-switch" id="auth-switch">Ainda não tem conta? Cadastre-se</button>
+        </div>
+    </section>
+
+    <div class="app-container" id="app-container" hidden>
 
         <!-- SIDEBAR -->
         <aside class="sidebar">
@@ -70,7 +100,7 @@
 
             </nav>
 
-            <div class="sidebar-footer">
+            <div class="sidebar-footer">\n\n                <div class="account-info"><span id="account-name"></span><button type="button" id="logout-button" class="logout-button">Sair</button></div>
 
                 <button
                     type="button"
