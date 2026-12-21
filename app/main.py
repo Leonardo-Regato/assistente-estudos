@@ -1,10 +1,9 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import estudos, relatorios, metas
+from app.routers import auth, estudos, relatorios, metas
 
-app = FastAPI()
+app = FastAPI(title="Assistente de Estudos API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -17,6 +16,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(estudos.router)
 app.include_router(relatorios.router)
 app.include_router(metas.router)
